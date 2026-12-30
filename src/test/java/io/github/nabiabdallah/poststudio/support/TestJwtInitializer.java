@@ -32,6 +32,9 @@ public class TestJwtInitializer implements ApplicationContextInitializer<Configu
 
     static final String KEY_ID = "test-key";
 
+    /** The URL a person would type into Claude or ChatGPT; every test context serves the connector under it. */
+    public static final String PUBLIC_MCP_URL = "http://localhost/mcp";
+
     private static KeyPair keys;
     private static String issuer;
 
@@ -109,7 +112,11 @@ public class TestJwtInitializer implements ApplicationContextInitializer<Configu
 
     @Override
     public void initialize(ConfigurableApplicationContext context) {
-        Map<String, Object> jwt = Map.of("spring.security.oauth2.resourceserver.jwt.issuer-uri", issuer());
+        Map<String, Object> jwt = Map.of(
+                "spring.security.oauth2.resourceserver.jwt.issuer-uri",
+                issuer(),
+                "poststudio.mcp.public-url",
+                PUBLIC_MCP_URL);
         context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("testIssuer", jwt));
     }
 }

@@ -114,3 +114,11 @@ cosign verify ghcr.io/nabiabdallah/<service>@sha256:<digest> \
 ## Evolving it
 - Add a rule to `ArchitectureTest` every time a review catches the same structural mistake twice.
 - Pipeline changes (agents, skills, hooks) belong in the `claude-factory` repo, not here.
+
+## MCP connector (spec 0001)
+- `/mcp` is a stateless MCP server (Streamable HTTP) with four tools: `create_post`, `get_post`, `list_posts`,
+  `schedule_post`. Sign-in discovery: `/.well-known/oauth-protected-resource[/mcp]`.
+- Required settings: `AUTH_ISSUER_URI`, `PUBLIC_MCP_URL` (the exact https URL typed into Claude or ChatGPT, path
+  included; `http://localhost:...` only locally) and `AUTH_AUDIENCE` set to the same URL. The `local` profile
+  defaults `PUBLIC_MCP_URL` to `http://localhost:8080/mcp` and the audience to it.
+- Decisions: `docs/adr/0004-*` (library, transport) and `docs/adr/0005-*` (idempotency keys, locking).

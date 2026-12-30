@@ -35,6 +35,11 @@ class StartupGuardsTest {
 
     private static void start(boolean withTestIssuer, String... extraArgs) {
         var args = new ArrayList<>(List.of("--server.port=0", "--spring.main.banner-mode=off"));
+        if (!withTestIssuer) {
+            // The test initializer also supplies the public MCP URL (spec 0001); without it, give one here so
+            // these tests keep probing the issuer and audience guards only. See PublicMcpUrlGuardTest.
+            args.add("--poststudio.mcp.public-url=" + TestJwtInitializer.PUBLIC_MCP_URL);
+        }
         args.addAll(List.of(extraArgs));
         var app = new SpringApplication(Application.class);
         app.setInitializers(initializers(withTestIssuer));

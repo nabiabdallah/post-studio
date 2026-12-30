@@ -1,5 +1,8 @@
 package io.github.nabiabdallah.poststudio.config;
 
+import io.github.nabiabdallah.poststudio.adapter.in.mcp.McpAuthenticationEntryPoint;
+import io.github.nabiabdallah.poststudio.adapter.in.mcp.ResourceMetadata;
+import io.github.nabiabdallah.poststudio.adapter.in.mcp.UnlistedWellKnownGuard;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -21,7 +24,10 @@ import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.HeaderWriterFilter;
 import org.springframework.web.client.RestTemplate;
 
 /**
@@ -47,7 +53,12 @@ public class SecurityConfig {
             "127\\.(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.(25[0-5]|2[0-4]\\d|1?\\d?\\d)");
 
     @Bean
-    SecurityFilterChain api(HttpSecurity http, OAuth2ResourceServerProperties resourceServer) throws Exception {
+    SecurityFilterChain api(
+            HttpSecurity http,
+            OAuth2ResourceServerProperties resourceServer,
+            McpAuthenticationEntryPoint mcpEntryPoint,
+            ResourceMetadata metadata)
+            throws Exception {
         requireAudience(resourceServer.getJwt().getAudiences());
         requireSecureIssuer(resourceServer.getJwt().getIssuerUri());
         return http.csrf(csrf -> csrf.disable()) // stateless API: no cookies, so no CSRF
@@ -60,14 +71,41 @@ public class SecurityConfig {
                 .authorizeHttpRequests(
                         auth -> auth.requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/prometheus")
                                 .permitAll()
+                                // Sign-in discovery for MCP clients (RFC 9728) is public; every MCP call needs
+                                // read, and each tool then checks its own scope (adapter/in/mcp).
+                                .requestMatchers(ResourceMetadata.METADATA_PATH, ResourceMetadata.MCP_METADATA_PATH)
+                                .permitAll()
+                                .requestMatchers("/mcp", "/mcp/**")
+                                .hasAuthority(READ)
                                 .requestMatchers(HttpMethod.GET, "/**")
                                 .hasAuthority(READ)
                                 .requestMatchers(HttpMethod.HEAD, "/**")
                                 .hasAuthority(READ)
                                 .anyRequest()
                                 .hasAuthority(WRITE))
-                .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
+                .addFilterBefore(new UnlistedWellKnownGuard(mcpEntryPoint), HeaderWriterFilter.class)
+                .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults())
+                        .authenticationEntryPoint(entryPoint(mcpEntryPoint))
+                        // RFC 9728 document: exactly the fields of spec 0001, whatever the request looked like.
+                        .protectedResourceMetadata(meta ->
+                                meta.protectedResourceMetadataCustomizer(builder -> builder.claims(claims -> {
+                                    claims.clear();
+                                    claims.putAll(metadata.document());
+                                }))))
                 .build();
+    }
+
+    /** /mcp gets the MCP challenge (resource_metadata); other paths keep the standard Bearer challenge. */
+    private static AuthenticationEntryPoint entryPoint(McpAuthenticationEntryPoint mcp) {
+        var standard = new BearerTokenAuthenticationEntryPoint();
+        return (request, response, e) -> {
+            var path = request.getRequestURI();
+            if (path.equals("/mcp") || path.startsWith("/mcp/")) {
+                mcp.commence(request, response, e);
+            } else {
+                standard.commence(request, response, e);
+            }
+        };
     }
 
     /**
