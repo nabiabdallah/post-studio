@@ -2,6 +2,7 @@ package io.github.nabiabdallah.poststudio.runtime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.nabiabdallah.poststudio.support.TestTokens;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -47,10 +48,19 @@ class ActuatorEndpointsTest {
     @ParameterizedTest
     @ValueSource(strings = {"/actuator/env", "/actuator/beans", "/actuator/metrics", "/actuator/configprops"})
     void other_actuator_endpoints_are_not_exposed(String endpoint) throws Exception {
-        // Exactly 404. /java-pipeline:add-resource-server sends a token here and adds a tokenless 401 case.
-        var response = get(endpoint, null);
+        // With a valid token: exactly 404 proves the endpoint is not exposed.
+        var response = get(endpoint, TestTokens.withScopes("post-studio:read"));
 
         assertThat(response.statusCode()).isEqualTo(404);
+        assertThat(response.body()).doesNotContain("propertySources");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/actuator/env", "/actuator/beans", "/actuator/metrics", "/actuator/configprops"})
+    void other_actuator_endpoints_need_a_token(String endpoint) throws Exception {
+        var response = get(endpoint, null);
+
+        assertThat(response.statusCode()).isEqualTo(401);
         assertThat(response.body()).doesNotContain("propertySources");
     }
 
