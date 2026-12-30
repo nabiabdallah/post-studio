@@ -44,12 +44,17 @@ class DbLocksTest {
         try {
             java.util.concurrent.Future<?> update;
             try (var held = DbLocks.hold(dataSource, "select id from lock_probe where id = ? for update", 1)) {
-                update = pool.submit(() -> jdbc.sql("update lock_probe set n = n + 1 where id = 1").update());
+                update = pool.submit(() ->
+                        jdbc.sql("update lock_probe set n = n + 1 where id = 1").update());
                 DbLocks.awaitLockWaiters(jdbc, 1, "update lock_probe %");
-                assertThat(update.isDone()).as("update is blocked by the held lock").isFalse();
+                assertThat(update.isDone())
+                        .as("update is blocked by the held lock")
+                        .isFalse();
             }
             update.get(DbLocks.SAFETY_TIMEOUT.toSeconds(), TimeUnit.SECONDS);
-            assertThat(jdbc.sql("select n from lock_probe where id = 1").query(Integer.class).single())
+            assertThat(jdbc.sql("select n from lock_probe where id = 1")
+                            .query(Integer.class)
+                            .single())
                     .isEqualTo(1);
         } finally {
             pool.shutdownNow();
@@ -58,7 +63,8 @@ class DbLocksTest {
 
     @Test
     void sql_states_are_collected_from_the_cause_chain() {
-        var error = catchThrowable(() -> jdbc.sql("insert into lock_probe (id, n) values (1, 0)").update());
+        var error = catchThrowable(
+                () -> jdbc.sql("insert into lock_probe (id, n) values (1, 0)").update());
 
         assertThat(DbLocks.sqlStates(error)).contains("23505");
     }

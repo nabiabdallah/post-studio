@@ -46,7 +46,8 @@ class IdentityProviderTimeoutTest {
     }
 
     private HttpResponse<String> get(int onPort, String path, String authorization) throws Exception {
-        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + onPort + path)).timeout(BOUND);
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + onPort + path))
+                .timeout(BOUND);
         if (authorization != null) {
             request.header("Authorization", authorization);
         }

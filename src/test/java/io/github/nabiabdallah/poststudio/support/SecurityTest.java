@@ -9,8 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -44,8 +44,10 @@ class SecurityTest {
 
     @Test
     void token_from_another_issuer_is_401() throws Exception {
-        var foreign =
-                TestTokens.token().scopes(READ).issuer("https://evil.test.invalid").bearer();
+        var foreign = TestTokens.token()
+                .scopes(READ)
+                .issuer("https://evil.test.invalid")
+                .bearer();
         mvc.perform(get("/security-probe").header("Authorization", foreign)).andExpect(status().isUnauthorized());
     }
 
@@ -93,8 +95,7 @@ class SecurityTest {
     void token_without_a_usable_subject_is_401() throws Exception {
         for (var subject : new String[] {null, "", "   ", "a".repeat(256), "user\u0000admin", "user\nadmin"}) {
             var token = TestTokens.token().scopes(READ).subject(subject).bearer();
-            mvc.perform(get("/security-probe").header("Authorization", token))
-                    .andExpect(status().isUnauthorized());
+            mvc.perform(get("/security-probe").header("Authorization", token)).andExpect(status().isUnauthorized());
         }
     }
 

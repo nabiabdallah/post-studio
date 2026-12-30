@@ -72,6 +72,7 @@ class IdentityProviderTransportTest {
         assertThatThrownBy(() -> client.getForObject("http://127.0.0.1:9/jwks", String.class))
                 .isInstanceOf(ResourceAccessException.class)
                 .rootCause()
-                .satisfies(cause -> assertThat(String.valueOf(cause.getMessage())).doesNotContain("must use https"));
+                .satisfies(
+                        cause -> assertThat(String.valueOf(cause.getMessage())).doesNotContain("must use https"));
     }
 }

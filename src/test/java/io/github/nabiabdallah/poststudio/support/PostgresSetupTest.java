@@ -15,8 +15,7 @@ class PostgresSetupTest {
 
     @Test
     void flyway_migrations_ran_against_a_real_postgres() {
-        assertThat(jdbc.sql("show server_version").query(String.class).single())
-                .startsWith("18.");
+        assertThat(jdbc.sql("show server_version").query(String.class).single()).startsWith("18.");
         assertThat(jdbc.sql("select count(*) from flyway_schema_history where success")
                         .query(Integer.class)
                         .single())

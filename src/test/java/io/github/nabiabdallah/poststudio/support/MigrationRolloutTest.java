@@ -52,7 +52,8 @@ class MigrationRolloutTest {
     void every_risky_migration_declares_how_it_rolls_out() throws IOException {
         List<String> problems = new ArrayList<>();
         try (Stream<Path> files = Files.list(MIGRATIONS)) {
-            for (Path file : files.filter(f -> f.toString().endsWith(".sql")).sorted().toList()) {
+            for (Path file :
+                    files.filter(f -> f.toString().endsWith(".sql")).sorted().toList()) {
                 problems.addAll(check(file.getFileName().toString(), Files.readString(file)));
             }
         }

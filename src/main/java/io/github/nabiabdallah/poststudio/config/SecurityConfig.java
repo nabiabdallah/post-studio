@@ -7,8 +7,8 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
-import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties;
 import org.springframework.boot.security.oauth2.server.resource.autoconfigure.JwkSetUriJwtDecoderBuilderCustomizer;
+import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -43,8 +43,8 @@ public class SecurityConfig {
     /** Longest accepted {@code sub}: callers' subjects are stored (ownership, idempotency keys). */
     static final int MAX_SUBJECT_LENGTH = 255;
 
-    private static final Pattern LOOPBACK_IPV4 =
-            Pattern.compile("127\\.(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.(25[0-5]|2[0-4]\\d|1?\\d?\\d)");
+    private static final Pattern LOOPBACK_IPV4 = Pattern.compile(
+            "127\\.(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.(25[0-5]|2[0-4]\\d|1?\\d?\\d)");
 
     @Bean
     SecurityFilterChain api(HttpSecurity http, OAuth2ResourceServerProperties resourceServer) throws Exception {
@@ -57,15 +57,15 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 // Probes and Prometheus need no token. Actuator is served only on the management port (factory
                 // ADR 0014), which the NetworkPolicy opens to the monitoring namespace alone.
-                .authorizeHttpRequests(auth -> auth.requestMatchers(
-                                "/actuator/health", "/actuator/health/**", "/actuator/prometheus")
-                        .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/**")
-                        .hasAuthority(READ)
-                        .requestMatchers(HttpMethod.HEAD, "/**")
-                        .hasAuthority(READ)
-                        .anyRequest()
-                        .hasAuthority(WRITE))
+                .authorizeHttpRequests(
+                        auth -> auth.requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/prometheus")
+                                .permitAll()
+                                .requestMatchers(HttpMethod.GET, "/**")
+                                .hasAuthority(READ)
+                                .requestMatchers(HttpMethod.HEAD, "/**")
+                                .hasAuthority(READ)
+                                .anyRequest()
+                                .hasAuthority(WRITE))
                 .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                 .build();
     }
@@ -92,8 +92,8 @@ public class SecurityConfig {
         var client = new RestTemplate(requestFactory);
         client.getInterceptors().add((request, body, execution) -> {
             if (!isHttpsOrLoopback(request.getURI())) {
-                throw new IOException(
-                        "Refused call to the identity provider at " + describe(request.getURI()) + ": it must use https");
+                throw new IOException("Refused call to the identity provider at " + describe(request.getURI())
+                        + ": it must use https");
             }
             return execution.execute(request, body);
         });
