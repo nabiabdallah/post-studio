@@ -35,6 +35,11 @@ class StartupGuardsTest {
 
     private static void start(boolean withTestIssuer, String... extraArgs) {
         var args = new ArrayList<>(List.of("--server.port=0", "--spring.main.banner-mode=off"));
+        if (!withTestIssuer) {
+            // The test initializer also supplies the public MCP URL (spec 0001); without it, give one here so
+            // these tests keep probing the issuer and audience guards only. See PublicMcpUrlGuardTest.
+            args.add("--poststudio.mcp.public-url=" + TestJwtInitializer.PUBLIC_MCP_URL);
+        }
         args.addAll(List.of(extraArgs));
         var app = new SpringApplication(Application.class);
         app.setInitializers(initializers(withTestIssuer));
@@ -80,6 +85,21 @@ class StartupGuardsTest {
                 .rootCause()
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("audience");
+    }
+
+    @Test
+    void does_not_start_with_an_audience_other_than_the_public_url_and_the_error_names_both_settings() {
+        assertThatThrownBy(() -> start(true, "--AUTH_AUDIENCE=post-studio"))
+                .rootCause()
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("AUTH_AUDIENCE")
+                .hasMessageContaining("PUBLIC_MCP_URL");
+    }
+
+    @Test
+    void starts_with_an_audience_equal_to_the_public_url() {
+        assertThatCode(() -> start(true, "--AUTH_AUDIENCE=" + TestJwtInitializer.PUBLIC_MCP_URL))
+                .doesNotThrowAnyException();
     }
 
     @Test
