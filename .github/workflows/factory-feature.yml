@@ -72,7 +72,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: hashFiles('pom.xml') != ''
         with:
           distribution: temurin
@@ -82,7 +82,7 @@ jobs:
           server-username-env-var: GITHUB_ACTOR
           server-password-env-var: FACTORY_PACKAGES_TOKEN
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: hashFiles('.nvmrc') != ''
         with:
           node-version-file: .nvmrc
@@ -154,7 +154,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: hashFiles('pom.xml') != ''
         with:
           distribution: temurin
@@ -164,7 +164,7 @@ jobs:
           server-username-env-var: GITHUB_ACTOR
           server-password-env-var: FACTORY_PACKAGES_TOKEN
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: hashFiles('.nvmrc') != ''
         with:
           node-version-file: .nvmrc
@@ -252,7 +252,7 @@ jobs:
       - name: Mint an App token
         id: app
         if: env.FACTORY_APP == 'true'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.FACTORY_APP_CLIENT_ID || secrets.FACTORY_APP_CLIENT_ID }}
           private-key: ${{ secrets.FACTORY_APP_KEY }}
