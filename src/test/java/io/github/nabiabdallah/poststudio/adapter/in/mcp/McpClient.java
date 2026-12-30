@@ -70,6 +70,16 @@ final class McpClient {
         String text() {
             return json().read("$.result.content[0].text", String.class);
         }
+
+        Object structured() {
+            return json().read("$.result.structuredContent");
+        }
+
+        /** What a chat app that forwards only the text sees: the JSON block after the summary. */
+        Object textAsJson() {
+            return JsonPath.parse(json().read("$.result.content[1].text", String.class))
+                    .read("$");
+        }
     }
 
     Reply raw(String authorization, String body, Map<String, String> headers) throws Exception {

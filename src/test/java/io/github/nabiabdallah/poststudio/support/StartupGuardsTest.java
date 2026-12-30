@@ -88,6 +88,21 @@ class StartupGuardsTest {
     }
 
     @Test
+    void does_not_start_with_an_audience_other_than_the_public_url_and_the_error_names_both_settings() {
+        assertThatThrownBy(() -> start(true, "--AUTH_AUDIENCE=post-studio"))
+                .rootCause()
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("AUTH_AUDIENCE")
+                .hasMessageContaining("PUBLIC_MCP_URL");
+    }
+
+    @Test
+    void starts_with_an_audience_equal_to_the_public_url() {
+        assertThatCode(() -> start(true, "--AUTH_AUDIENCE=" + TestJwtInitializer.PUBLIC_MCP_URL))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
     void does_not_start_with_a_plain_http_issuer_and_does_not_echo_credentials() {
         assertThatThrownBy(() -> start(
                         false, "--spring.security.oauth2.resourceserver.jwt.issuer-uri=http://user:s3cret@idp.example"))

@@ -60,6 +60,7 @@ public class SecurityConfig {
             ResourceMetadata metadata)
             throws Exception {
         requireAudience(resourceServer.getJwt().getAudiences());
+        requireMatchingAudience(resourceServer.getJwt().getAudiences(), metadata.resource());
         requireSecureIssuer(resourceServer.getJwt().getIssuerUri());
         return http.csrf(csrf -> csrf.disable()) // stateless API: no cookies, so no CSRF
                 .httpBasic(basic -> basic.disable())
@@ -207,6 +208,14 @@ public class SecurityConfig {
         if (audiences == null || audiences.isEmpty() || audiences.stream().anyMatch(a -> a == null || a.isBlank())) {
             throw new IllegalStateException(
                     "No token audience configured (AUTH_AUDIENCE is blank): refusing to start without an audience check");
+        }
+    }
+
+    /** Clients ask for tokens for the public URL: any other audience would refuse every one of them with a 401. */
+    private static void requireMatchingAudience(List<String> audiences, String publicUrl) {
+        if (!audiences.equals(List.of(publicUrl))) {
+            throw new IllegalStateException("AUTH_AUDIENCE must be exactly the same as PUBLIC_MCP_URL. Otherwise every"
+                    + " sign-in would fail with a 401. Leave AUTH_AUDIENCE unset to use PUBLIC_MCP_URL");
         }
     }
 }

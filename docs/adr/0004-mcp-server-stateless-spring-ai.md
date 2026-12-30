@@ -24,8 +24,8 @@ seeing only their own posts. Two instances must be able to answer consecutive ca
   `org.springaicommunity:mcp-server-security`. One dependency fewer, and the existing `SecurityConfig` checks (issuer,
   audience, subject, timeouts) remain the single source of truth; the community module leaves the audience check off
   by default. A small guard filter makes every other path under `/.well-known/oauth-protected-resource/` non-public.
-- **Audience:** `AUTH_AUDIENCE` must equal `PUBLIC_MCP_URL` (both apps send that URL as the OAuth `resource`). They are
-  separate settings: the audience check is unchanged and still refuses a blank value.
+- **Audience:** `AUTH_AUDIENCE` must equal `PUBLIC_MCP_URL` (both apps send that URL as the OAuth `resource`). The
+  audience defaults to that URL; a blank or different value refuses to start.
 - **Malformed requests:** the SDK answers with an `McpError` body; a Jackson serializer writes the JSON-RPC error
   object instead of a serialized exception (no class names or stack trace to the client).
 

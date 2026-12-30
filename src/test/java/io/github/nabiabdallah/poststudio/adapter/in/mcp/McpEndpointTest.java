@@ -153,6 +153,18 @@ class McpEndpointTest {
         assertThat(reply.field("text")).isEqualTo(text);
     }
 
+    @Test
+    void every_tool_sends_the_full_result_as_text_too_for_apps_that_read_only_text() throws Exception {
+        var created = create(alice, "req-1", "LINKEDIN", "Text only \"quoted\"");
+        var id = (String) created.field("id");
+        var scheduled = schedule(alice, "req-2", id, "2090-01-01T09:00:00Z");
+
+        for (var reply : List.of(created, scheduled, get(alice, id), client.call(alice, "list_posts", args()))) {
+            assertThat(reply.structured()).isNotNull();
+            assertThat(reply.textAsJson()).as(reply.body()).isEqualTo(reply.structured());
+        }
+    }
+
     // ---- criterion 8 ----------------------------------------------------------------------------------------
 
     @ParameterizedTest

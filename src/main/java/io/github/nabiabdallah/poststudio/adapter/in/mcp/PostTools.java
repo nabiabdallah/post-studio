@@ -25,14 +25,17 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The four tools. Each checks its scope first, then reads its arguments strictly, then calls one use case with the
- * caller's subject. Business errors are tool results with {@code isError} and {@code {code, message}}.
+ * caller's subject. Business errors are tool results with {@code isError} and {@code {code, message}}. A result is
+ * sent as structured content and as text (a summary, then the same JSON): some chat apps give the model only the text.
  */
 public class PostTools {
 
     private static final Logger LOG = LoggerFactory.getLogger(PostTools.class);
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private static final List<String> CHANNELS = List.of("LINKEDIN", "INSTAGRAM", "X");
     private static final List<String> STATUSES = List.of("DRAFT", "SCHEDULED");
@@ -216,18 +219,21 @@ public class PostTools {
     }
 
     private static CallToolResult post(Post post) {
+        var view = view(post);
         return CallToolResult.builder()
-                .structuredContent(view(post))
+                .structuredContent(view)
                 .addTextContent("Post " + post.id() + " (" + post.channel() + ", " + post.status()
                         + (post.publishAt() == null ? "" : ", publishes at " + post.publishAt()) + ")")
+                .addTextContent(JSON.writeValueAsString(view))
                 .build();
     }
 
     private static CallToolResult posts(List<Post> posts) {
+        var view = Map.of("posts", posts.stream().map(PostTools::view).toList());
         return CallToolResult.builder()
-                .structuredContent(
-                        Map.of("posts", posts.stream().map(PostTools::view).toList()))
+                .structuredContent(view)
                 .addTextContent(posts.size() + (posts.size() == 1 ? " post" : " posts"))
+                .addTextContent(JSON.writeValueAsString(view))
                 .build();
     }
 

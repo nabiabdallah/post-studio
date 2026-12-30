@@ -44,7 +44,8 @@ Metadata document:
 }
 ```
 `PUBLIC_MCP_URL` is configuration: the exact https URL a person types into Claude or ChatGPT, path included.
-`AUTH_AUDIENCE` is set to the same value, because both apps send that URL as the OAuth `resource`.
+`AUTH_AUDIENCE` defaults to the same value, because both apps send that URL as the OAuth `resource`. The service
+refuses to start with a different one.
 
 A request to `/mcp` without a valid token gets status 401 and this header (never status 200 with an error inside):
 ```
@@ -67,7 +68,8 @@ Maximum text length in characters: `LINKEDIN` 3000, `INSTAGRAM` 2200, `X` 280. T
 | `schedule_post` | `requestId`, `postId`, `publishAt` (ISO-8601 with offset) | `Post` | `post-studio:write` | not read-only, not destructive, idempotent |
 
 Every tool has a title, a one-sentence description, input and output schemas, and returns the result both as
-structured content and as short readable text. The description of `schedule_post` says that nothing is published.
+structured content and as text: a short readable summary, then the same JSON, because some chat apps pass only the
+text to the model. The description of `schedule_post` says that nothing is published.
 
 For ChatGPT, each tool declares an `oauth2` security scheme with its scope. An insufficient-scope result carries
 `_meta["mcp/www_authenticate"]` with a Bearer challenge containing `resource_metadata`, `error` and

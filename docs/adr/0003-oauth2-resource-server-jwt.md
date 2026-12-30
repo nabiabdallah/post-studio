@@ -13,7 +13,7 @@ chosen yet, so the service must work with any OIDC/OAuth2 issuer, and tests must
   `/actuator/health/**` (Kubernetes probes) and `/actuator/prometheus`, both served only on the management port
   (claude-factory ADR 0014). Stateless: no session, no cookies, CSRF off, no basic/form login.
 - Token checks: signature against the issuer's published keys, issuer = `AUTH_ISSUER_URI`, audience =
-  `AUTH_AUDIENCE` (default `post-studio`), expiry, and a usable `sub` (present, not blank, ≤ 255 chars, no control
+  `AUTH_AUDIENCE` (default `PUBLIC_MCP_URL`, and never different from it; spec 0001), expiry, and a usable `sub` (present, not blank, ≤ 255 chars, no control
   characters; per-caller rules depend on it). Without `AUTH_ISSUER_URI` the service does not start.
 - Transport: the issuer is reached over https; plain http only to a loopback host as written (`localhost`,
   `127.x.y.z`, `[::1]`). Checked at startup and on every call (discovery and JWKS), so a discovery document

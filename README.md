@@ -119,6 +119,6 @@ cosign verify ghcr.io/nabiabdallah/<service>@sha256:<digest> \
 - `/mcp` is a stateless MCP server (Streamable HTTP) with four tools: `create_post`, `get_post`, `list_posts`,
   `schedule_post`. Sign-in discovery: `/.well-known/oauth-protected-resource[/mcp]`.
 - Required settings: `AUTH_ISSUER_URI`, `PUBLIC_MCP_URL` (the exact https URL typed into Claude or ChatGPT, path
-  included; `http://localhost:...` only locally) and `AUTH_AUDIENCE` set to the same URL. The `local` profile
-  defaults `PUBLIC_MCP_URL` to `http://localhost:8080/mcp` and the audience to it.
+  included; `http://localhost:...` only locally). The `local` profile defaults it to `http://localhost:8080/mcp`.
+  The token audience is that same URL: leave `AUTH_AUDIENCE` unset, because any other value refuses to start.
 - Decisions: `docs/adr/0004-*` (library, transport) and `docs/adr/0005-*` (idempotency keys, locking).

@@ -22,7 +22,7 @@ import java.util.Date;
  */
 public final class TestTokens {
 
-    public static final String AUDIENCE = "post-studio";
+    public static final String AUDIENCE = TestJwtInitializer.PUBLIC_MCP_URL;
     public static final String SUBJECT = "test-user";
 
     private TestTokens() {}
