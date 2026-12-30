@@ -3,6 +3,7 @@ package io.github.nabiabdallah.poststudio.runtime;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
+import io.github.nabiabdallah.poststudio.support.TestTokens;
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
 import io.opentelemetry.sdk.trace.data.SpanData;
@@ -151,7 +152,7 @@ class ObservabilityTest {
 
     /** Credentials for API calls on the app port. /java-pipeline:add-resource-server makes this a token. */
     static String apiAuthorization() {
-        return null; // no API authentication yet
+        return TestTokens.withScopes("post-studio:read");
     }
 
     private HttpResponse<String> get(int onPort, String path, String traceparent) throws Exception {
